@@ -211,7 +211,6 @@
 
     products = products.filter(p => p.id !== id);
 
-    // Cập nhật lại ID theo thứ tự
     products.forEach((p, i) => (p.id = i + 1));
 
     renderTable();
