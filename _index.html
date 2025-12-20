@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Học Network Request</title>
+
+</head>
+
+<body>
+
+    <h1>Kết quả từ Server:</h1>
+
+    <div id="content">Đang tải...</div>
+
+    <script>
+
+        // Sử dụng Fetch để gọi đến Server Node.js (Port 3000)
+
+        async function getData() {
+
+            try {
+
+                const response = await fetch('http://localhost:3000');
+
+                // Kiểm tra nếu phản hồi thành công (status 200-299)
+
+                if (!response.ok) {
+
+                    throw new Error('Lỗi mạng hoặc Server không phản hồi');
+
+                }
+
+                const data = await response.json(); // Chuyển đổi sang JSON
+
+                document.getElementById('content').innerText = data.message;
+
+            } catch (error) {
+
+                document.getElementById('content').innerText = "Lỗi: " + error.message;
+
+            }
+
+        }
+
+        getData();
+
+    </script>
+
+</body>
+
+</html>
