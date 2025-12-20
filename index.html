@@ -80,8 +80,8 @@
       </div>
     </div>
   </body>
-  <script>
-  const nameInput = document.getElementById("product-name-input");
+  <!-- <script>
+  const nameInput = document.getElementById("product-name-input");//lấy ptu theo id
   const priceInput = document.getElementById("product-price-input");
   const addBtn = document.getElementById("add-product-btn");
   const updateBtn = document.getElementById("update-product-btn");
@@ -96,19 +96,19 @@
     { id: 2, name: "Máy tính bàn", price: 15000000 },
     { id: 3, name: "Laptop cơ bản", price: 22000000 }
   ];
-  const loadData = () => {
+  const loadData = () => {//hàm tải dl từu loacalstrr ra
     const luuData =JSON.parse(localStorage.getItem("products"));
     if (luuData && Array.isArray(luuData)) {
       products = luuData;
     }
-    localStorage.setItem("products", JSON.stringify(products));
+    localStorage.setItem("products", JSON.stringify(products));//đồng bộ ,ép chẹp dl để bỏ vô lcstr
   };
-  const saveData = () => {
+  const saveData = () => {//json.stringify 
     localStorage.setItem("products", JSON.stringify(products));
   };
   const formatPrice = (price) => Number(price).toLocaleString("vi-VN");
 
-  const renderTable = () => {
+  const renderTable = () => {//hiển thị
     tbody.innerHTML = "";
 
     products.forEach((p, index) => {
@@ -134,15 +134,15 @@
 
     attachEvents();
   };
-
+////xử lí sửa xoá
   const attachEvents = () => {
-    document.querySelectorAll(".edit-btn").forEach(btn => {
-      btn.addEventListener("click", function () {
-        const row = this.closest("tr");
-        editingId = Number(row.dataset.id);
+    document.querySelectorAll(".edit-btn").forEach(btn => {//tìm tất cả nút sửa
+      btn.addEventListener("click", function () {//đổ data từ hàng  ngược lại ô input 
+        const row = this.closest("tr");//phương thức tìm kiếm ngược lên trên tìm ptu cha,  sẽ tìm thẻ <tr> gần nhất bao quanh
+        editingId = Number(row.dataset.id);//truy cập vào thuộc tính dataid đã gán cho thẻ <tr> lúc render
 
-        nameInput.value = row.children[1].textContent;
-        priceInput.value = row.children[2].textContent.replace(/\./g, "");
+        nameInput.value = row.children[1].textContent;//lấy tên sản phẩm ở cột thứ 2 điền vào ô input
+        priceInput.value = row.children[2].textContent.replace(/\./g, "");//định d
 
         hiddenIdInput.value = editingId;
 
@@ -232,5 +232,133 @@ window.addEventListener("load", () => {
   loadData();
   renderTable();
 });
+</script> -->
+<script>
+  const nameInput = document.getElementById("product-name-input");
+  const priceInput = document.getElementById("product-price-input");
+  const addBtn = document.getElementById("add-product-btn");
+  const updateBtn = document.getElementById("update-product-btn");
+  const tbody = document.getElementById("danhSachSanPham");
+  const hiddenIdInput = document.getElementById("product-id-to-edit");
+
+  let products = [
+    { id: 1, name: "Bàn phím cơ", price: 1200000 },
+    { id: 2, name: "Máy tính bàn", price: 15000000 },
+    { id: 3, name: "Laptop cơ bản", price: 22000000 }
+  ];
+
+  // callback lưu trữ,truyền vô các hàm thêm,sửa,xóa
+  const saveData = () => {
+    localStorage.setItem("products", JSON.stringify(products));
+    console.log("Đã lưu dữ liệu vào LocalStorage thông qua Callback!");
+  };
+
+  const loadData = () => {
+    const luuData = JSON.parse(localStorage.getItem("products"));
+    if (luuData && Array.isArray(luuData)) {
+      products = luuData;
+    }
+  };
+
+  const formatPrice = (price) => Number(price).toLocaleString("vi-VN");
+
+  // hàm render bảng
+  const renderTable = () => {
+    tbody.innerHTML = "";
+    products.forEach((p, index) => {
+      const tr = document.createElement("tr");
+      tr.className = index % 2 === 0 
+        ? "border-b text-[18px] font-normal border-black" 
+        : "border-b bg-gray-50 text-[18px] font-normal border-black";
+      tr.dataset.id = p.id;
+      tr.innerHTML = `
+        <td class="px-4 py-3">${p.id}</td>
+        <td class="px-4 py-3">${p.name}</td>
+        <td class="px-4 py-3">${formatPrice(p.price)}</td>
+        <td class="px-4 py-3 text-center space-x-2">
+          <button class="edit-btn bg-[#f1b100] text-white px-3 py-1 rounded text-[14px]">Sửa</button>
+          <button class="delete-btn bg-[#fb2c37] text-white px-3 py-1 rounded text-[14px]">Xóa</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    attachEvents();
+  };
+
+  // hàm gán sự kiện cho button 
+  const attachEvents = () => {
+    // sk sửa
+    document.querySelectorAll(".edit-btn").forEach(btn => {
+      btn.onclick = function () {
+        const row = this.closest("tr");
+        hiddenIdInput.value = row.dataset.id;
+        nameInput.value = row.children[1].textContent;
+        priceInput.value = row.children[2].textContent.replace(/\./g, "");
+        addBtn.style.display = "none";
+        updateBtn.style.display = "inline-block";
+      };
+    });
+
+    // sk xoá
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+      btn.onclick = function () {
+        deleteProduct(this, saveData); 
+      };
+    });
+  };
+
+  // crud có nhận callback
+
+  const addProduct = (callback) => {
+    const name = nameInput.value.trim();
+    const price = priceInput.value.trim();
+    if (!name || !price || isNaN(price) || price <= 0) return alert("Nhập sai rồi!");
+
+    const newId = products.length ? products[products.length - 1].id + 1 : 1;
+    products.push({ id: newId, name, price: +price });
+
+    nameInput.value = "";
+    priceInput.value = "";
+    
+    renderTable();
+    if (callback) callback(); // Gọi hàm lưu trữ sau khi thêm thành công
+  };
+
+  const updateProduct = (callback) => {
+    const name = nameInput.value.trim();
+    const price = priceInput.value.trim();
+    const id = Number(hiddenIdInput.value);
+
+    products = products.map(p => p.id === id ? { ...p, name, price: +price } : p);
+
+    hiddenIdInput.value = "";
+    addBtn.style.display = "inline-block";
+    updateBtn.style.display = "none";
+    nameInput.value = "";
+    priceInput.value = "";
+
+    renderTable();
+    if (callback) callback(); // Gọi hàm lưu trữ sau khi sửa thành công
+  };
+
+  const deleteProduct = (button, callback) => {
+    if (!confirm("Xóa nhé?")) return;
+    const id = Number(button.closest("tr").dataset.id);
+    products = products.filter(p => p.id !== id);
+    
+    // f5 lại id
+    products.forEach((p, i) => (p.id = i + 1));
+
+    renderTable();
+    if (callback) callback(); // Gọi hàm lưu trữ sau khi xóa thành công
+  };
+
+  addBtn.addEventListener("click", () => addProduct(saveData));
+  updateBtn.addEventListener("click", () => updateProduct(saveData));
+
+  // Chạy lần 1
+  window.addEventListener("load", () => {
+    loadData();
+    renderTable();
+  });
 </script>
 </html>
